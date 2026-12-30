@@ -194,53 +194,113 @@ def _bridge_stats() -> dict:
         return {}
 
 
-def _wait_feed_caught_up(limit: float = 600.0) -> float:
-    """Seconds until the bridge reports a feed lag under five seconds."""
-    started = time.time()
-    time.sleep(12)
-    while time.time() - started < limit:
-        lag = _bridge_stats().get("feed_lag_s")
-        if lag is not None and lag < 5:
-            return time.time() - started
-        time.sleep(2)
-    return float("nan")
+PROBE_ARGS = ("--contract", "bluesky", "--timeout", "300")
 
 
-def _wait_pipeline_drained(limit: float = 900.0) -> float:
-    """Seconds until Bronze holds every message of the topic and the other flows went quiet."""
-    from confluent_kafka import Consumer, TopicPartition
+class Supervisor:
+    """Restart a service that stopped on its own, the way a continuous job restarts a failed run.
 
-    topic = CONTRACTS["bluesky"].topic
-    consumer = Consumer({"bootstrap.servers": paths.BOOTSTRAP, "group.id": "ps-local-drain-check"})
-    try:
-        partitions = consumer.list_topics(topic, timeout=15).topics[topic].partitions
-        total = sum(
-            consumer.get_watermark_offsets(TopicPartition(topic, p), timeout=15)[1] for p in partitions
+    Every restart is written to the timeline, so the report shows it instead of hiding it.
+    """
+
+    def __init__(self, timeline: Timeline, probe_csv: Path, marker_interval: float):
+        self.timeline, self.probe_csv, self.marker_interval = timeline, probe_csv, marker_interval
+        self.expected: set[str] = set()
+
+    def start_probe(self) -> None:
+        services.start(
+            services.PROBE,
+            [
+                sys.executable,
+                "-m",
+                "rtlocal.probe",
+                *PROBE_ARGS,
+                "--interval",
+                str(self.marker_interval),
+                "--output",
+                str(self.probe_csv),
+            ],
         )
-    finally:
-        consumer.close()
-    started = time.time()
-    quiet_since = None
-    last = None
-    while time.time() - started < limit:
-        raw, changes, state = endpoint.query(
-            "SELECT (SELECT count(*) FROM ps_bsky_raw), (SELECT count(*) FROM ps_bsky_changes), "
-            "(SELECT count(*) FROM ps_bsky_records_current__cdc_state)"
-        )[0]
-        if raw >= total and (raw, changes, state) == last:
-            quiet_since = quiet_since or time.time()
-            if time.time() - quiet_since >= 20:
+        self.expected.add(services.PROBE)
+
+    def check(self) -> None:
+        if not services.is_running(services.ENDPOINT):
+            self.timeline.mark("sql_endpoint_restarted")
+            services.start_endpoint()
+        if services.PIPELINE in self.expected and not services.is_running(services.PIPELINE):
+            self.timeline.mark("pipeline_restarted_after_failure")
+            services.start_pipeline([ORDERS, BLUESKY])
+        if services.BRIDGE in self.expected and not services.is_running(services.BRIDGE):
+            self.timeline.mark("bridge_restarted_after_failure")
+            _bridge("--resume")
+        if services.PROBE in self.expected and not services.is_running(services.PROBE):
+            self.timeline.mark("probe_restarted_after_failure")
+            self.start_probe()
+
+    def wait(self, seconds: float) -> None:
+        deadline = time.time() + seconds
+        while time.time() < deadline:
+            self.check()
+            time.sleep(min(5.0, max(0.0, deadline - time.time())))
+
+    def wait_feed_caught_up(self, limit: float = 600.0) -> float:
+        """Seconds until the bridge reports a feed lag under five seconds."""
+        started = time.time()
+        self.wait(12)
+        while time.time() - started < limit:
+            lag = _bridge_stats().get("feed_lag_s")
+            if lag is not None and lag < 5:
                 return time.time() - started
-        else:
-            quiet_since = None
-        last = (raw, changes, state)
-        time.sleep(4)
-    return float("nan")
+            self.wait(2)
+        return float("nan")
+
+    def wait_pipeline_drained(self, limit: float = 900.0) -> float:
+        """Seconds until Bronze holds every message of the topic and the other flows went quiet."""
+        from confluent_kafka import Consumer, TopicPartition
+
+        topic = CONTRACTS["bluesky"].topic
+        consumer = Consumer({"bootstrap.servers": paths.BOOTSTRAP, "group.id": "ps-local-drain-check"})
+        try:
+            partitions = consumer.list_topics(topic, timeout=15).topics[topic].partitions
+            total = sum(
+                consumer.get_watermark_offsets(TopicPartition(topic, p), timeout=15)[1] for p in partitions
+            )
+        finally:
+            consumer.close()
+        started = time.time()
+        quiet_since = None
+        last = None
+        while time.time() - started < limit:
+            self.check()
+            try:
+                current = tuple(
+                    endpoint.query(
+                        "SELECT (SELECT count(*) FROM ps_bsky_raw), (SELECT count(*) FROM ps_bsky_changes), "
+                        "(SELECT count(*) FROM ps_bsky_records_current__cdc_state)"
+                    )[0]
+                )
+            except Exception as error:
+                log(f"drain check failed, retrying: {str(error).splitlines()[0][:120]}")
+                time.sleep(4)
+                continue
+            if current[0] >= total and current == last:
+                quiet_since = quiet_since or time.time()
+                if time.time() - quiet_since >= 20:
+                    return time.time() - started
+            else:
+                quiet_since = None
+            last = current
+            time.sleep(4)
+        return float("nan")
 
 
 def timed_run(args) -> int:
     if any(services.is_running(name) for name in services.ALL):
-        log("Services are running. Stop them with `local/rt down` and run `local/rt clean` first.")
+        log("Services are running. Stop them with `local/rt down` first.")
+        return 2
+    has_data = (paths.KAFKA_DATA / "meta.properties").exists()
+    if has_data and not args.continue_run:
+        log("Local data exists. Run `local/rt clean` first, or pass --continue-run to keep it.")
         return 2
     planned = (args.steady_minutes + args.outage_minutes + 3 * args.settle_minutes + 25) / 60
     if planned > 2.9:
@@ -249,59 +309,61 @@ def timed_run(args) -> int:
     run_dir = paths.RESULTS / time.strftime("run-%Y%m%d-%H%M%S")
     run_dir.mkdir(parents=True)
     timeline = Timeline(run_dir / "timeline.jsonl")
-    probe_csv = run_dir / "probe-bluesky.csv"
+    supervisor = Supervisor(timeline, run_dir / "probe-bluesky.csv", args.marker_interval)
     status = 1
     try:
-        timeline.mark("start", plan=vars(args) | {"run": None})
-        bring_up([ORDERS, BLUESKY], max_hours=3.0)
-        _bridge()
-        services.start(
-            services.PROBE,
-            [
-                sys.executable,
-                "-m",
-                "rtlocal.probe",
-                "--contract",
-                "bluesky",
-                "--interval",
-                str(args.marker_interval),
-                "--timeout",
-                "300",
-                "--output",
-                str(probe_csv),
-            ],
-        )
-        timeline.mark("steady")
-        time.sleep(args.steady_minutes * 60)
+        timeline.mark("start", plan=vars(args) | {"run": None}, continued=has_data)
+        bring_up([ORDERS, BLUESKY], max_hours=args.max_hours)
+        supervisor.expected.add(services.PIPELINE)
+        if has_data:  # the time since the last run is one long producer outage
+            timeline.mark("catch_up_after_outage")
+            _bridge("--resume")
+            supervisor.expected.add(services.BRIDGE)
+            supervisor.start_probe()
+            caught_up = supervisor.wait_feed_caught_up()
+            timeline.mark("steady", feed_caught_up_s=round(caught_up, 1))
+        else:
+            _bridge()
+            supervisor.expected.add(services.BRIDGE)
+            supervisor.start_probe()
+            timeline.mark("steady")
+        supervisor.wait(args.steady_minutes * 60)
 
         timeline.mark("producer_outage", minutes=args.outage_minutes)
+        supervisor.expected.discard(services.BRIDGE)
         services.stop(services.BRIDGE, timeout=45)
-        time.sleep(args.outage_minutes * 60)
+        supervisor.wait(args.outage_minutes * 60)
         timeline.mark("catch_up_after_outage")
         _bridge("--resume")
-        caught_up = _wait_feed_caught_up()
+        supervisor.expected.add(services.BRIDGE)
+        caught_up = supervisor.wait_feed_caught_up()
         timeline.mark("steady_after_outage", feed_caught_up_s=round(caught_up, 1))
-        time.sleep(args.settle_minutes * 60)
+        supervisor.wait(args.settle_minutes * 60)
 
         timeline.mark("replay_burst", minutes=args.replay_minutes)
+        supervisor.expected.discard(services.BRIDGE)
         services.stop(services.BRIDGE, timeout=45)
         _bridge("--replay-seconds", str(args.replay_minutes * 60))
-        caught_up = _wait_feed_caught_up()
+        supervisor.expected.add(services.BRIDGE)
+        caught_up = supervisor.wait_feed_caught_up()
         timeline.mark("steady_after_replay", feed_caught_up_s=round(caught_up, 1))
-        time.sleep(args.settle_minutes * 60)
+        supervisor.wait(args.settle_minutes * 60)
 
         timeline.mark("pipeline_paused", seconds=args.pause_seconds)
+        supervisor.expected.discard(services.PIPELINE)
         services.stop(services.PIPELINE)
-        time.sleep(args.pause_seconds)
+        supervisor.wait(args.pause_seconds)
         timeline.mark("pipeline_resumed")
         services.start_pipeline([ORDERS, BLUESKY])
+        supervisor.expected.add(services.PIPELINE)
         timeline.mark("steady_after_restart")
-        time.sleep(args.settle_minutes * 60)
+        supervisor.wait(args.settle_minutes * 60)
 
         timeline.mark("drain")
+        supervisor.expected.difference_update({services.PROBE, services.BRIDGE})
         services.stop(services.PROBE, timeout=150)
         services.stop(services.BRIDGE, timeout=45)
-        drained = _wait_pipeline_drained()
+        drained = supervisor.wait_pipeline_drained()
         timeline.mark("verify", drained_s=round(drained, 1))
         counts = endpoint.query(
             "SELECT (SELECT count(*) FROM ps_bsky_raw), (SELECT count(*) FROM ps_bsky_changes), "

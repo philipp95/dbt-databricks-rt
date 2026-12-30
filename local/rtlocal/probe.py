@@ -66,8 +66,11 @@ class Probe:
         started = now_ms()
         try:
             cursor = self._cursor()
-            cursor.execute(sql)
-            rows = cursor.fetchall()
+            try:
+                cursor.execute(sql)
+                rows = cursor.fetchall()
+            finally:
+                cursor.close()  # an open cursor keeps its whole operation alive on the server
         except Exception as error:  # the endpoint may be restarting: reconnect on the next poll
             print(f"poll failed: {str(error).splitlines()[0][:200]}", flush=True)
             try:

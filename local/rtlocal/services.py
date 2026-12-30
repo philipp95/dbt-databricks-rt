@@ -225,7 +225,7 @@ def ensure_topics(topics: list[str], partitions: int = 3) -> None:
 # --- SQL endpoint ----------------------------------------------------------------------------
 
 
-def start_endpoint(cores: int = 2, memory: str = "2g") -> None:
+def start_endpoint(cores: int = 2, memory: str = "3g") -> None:
     if is_running(ENDPOINT):
         return
     data = paths.SQL_ENDPOINT_DATA

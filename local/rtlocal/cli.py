@@ -309,6 +309,17 @@ def build_parser() -> argparse.ArgumentParser:
     test.add_argument("--pause-seconds", type=float, default=60)
     test.add_argument("--marker-interval", type=float, default=15)
     test.add_argument("--keep-up", action="store_true", help="Leave the services running afterwards")
+    test.add_argument(
+        "--max-hours",
+        type=float,
+        default=MAX_HOURS,
+        help=f"The watchdog stops everything after this long. At most {MAX_HOURS:g}",
+    )
+    test.add_argument(
+        "--continue-run",
+        action="store_true",
+        help="Keep the existing local data and resume the feed from its saved cursor",
+    )
     test.set_defaults(run=cmd_run_test)
 
     report = commands.add_parser("report", help="Summarise a test run")

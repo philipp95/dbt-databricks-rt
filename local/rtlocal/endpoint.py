@@ -21,8 +21,11 @@ def query(sql: str, schema: str | None = None) -> list[tuple]:
     connection = connect(schema or paths.SCHEMA)
     try:
         cursor = connection.cursor()
-        cursor.execute(sql)
-        return cursor.fetchall() if cursor.description else []
+        try:
+            cursor.execute(sql)
+            return cursor.fetchall() if cursor.description else []
+        finally:
+            cursor.close()
     finally:
         connection.close()
 
