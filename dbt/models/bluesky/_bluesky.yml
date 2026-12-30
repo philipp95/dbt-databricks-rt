@@ -1,0 +1,32 @@
+version: 2
+sources:
+  - name: bluesky
+    schema: "{{ target.schema }}"
+    tables:
+      - name: ps_bsky_changes
+        description: Append-only source with one row per accepted commit event of the Bluesky reference feed.
+      - name: ps_bsky_records_current
+        description: Records that still exist, maintained by Lakeflow AUTO CDC. Read-only for dbt.
+models:
+  - name: ps_bsky_records_by_query
+    description: One row per surviving record, recalculated at query time from the full change history.
+    columns:
+      - name: did
+        data_tests: [not_null]
+      - name: rev
+        data_tests: [not_null]
+  - name: ps_bsky_records_by_cdc
+    description: One row per surviving record, read from Lakeflow.
+    columns:
+      - name: did
+        data_tests: [not_null]
+      - name: rev
+        data_tests: [not_null]
+  - name: ps_bsky_live_collections
+    description: >
+      Records per collection that were created since ingestion started and still exist.
+      A delete lowers the count again.
+  - name: ps_bsky_live_post_engagement
+    description: >
+      Likes and reposts per post that still exist. An unlike or an undone repost retracts
+      its earlier contribution.

@@ -1,0 +1,4 @@
+{"event_id": "a2", "order_id": 101, "source_version": 20, "op": "UPSERT", "status": "cancelled", "amount_cents": 0}
+{"event_id": "b1", "order_id": 102, "source_version": 10, "op": "UPSERT", "status": "paid", "amount_cents": 9000}
+{"event_id": "c1", "order_id": 103, "source_version": 10, "op": "UPSERT", "status": "paid", "amount_cents": 1800}
+{"event_id": "d1", "order_id": 104, "source_version": 10, "op": "UPSERT", "status": "open", "amount_cents": 700}

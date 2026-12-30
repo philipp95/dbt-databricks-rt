@@ -1,0 +1,19 @@
+name: plainsight_realtime_pilot
+version: '0.1.0'
+config-version: 2
+profile: plainsight_realtime_pilot
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  plainsight_realtime_pilot:
+    +materialized: view
+    orders:
+      +tags: ["orders"]
+    bluesky:
+      +tags: ["bluesky"]
+data_tests:
+  plainsight_realtime_pilot:
+    orders:
+      +tags: ["orders"]
+    bluesky:
+      +tags: ["bluesky"]

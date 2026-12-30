@@ -1,0 +1,17 @@
+# Databricks bundle and dbt
+.databricks/
+profiles.yml
+.env
+logs/
+target/
+dbt_packages/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local emulation: downloads, data, logs and run output
+.runtime/

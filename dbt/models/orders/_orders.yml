@@ -1,0 +1,20 @@
+version: 2
+sources:
+  - name: pilot
+    schema: "{{ target.schema }}"
+    tables:
+      - name: ps_order_changes
+        description: Append-only source with one distinct full image per order and version.
+      - name: ps_orders_current
+        description: Current live orders maintained by Lakeflow AUTO CDC. Read-only for dbt.
+models:
+  - name: ps_orders_by_query
+    description: One current row per surviving order, recalculated at query time.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+  - name: ps_orders_by_cdc
+    description: One current row per surviving order, read from Lakeflow.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]

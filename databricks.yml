@@ -1,0 +1,66 @@
+bundle:
+  name: plainsight_realtime_pilot
+
+variables:
+  catalog:
+    description: Existing sandbox catalog
+  schema:
+    description: Dedicated, disposable sandbox schema
+
+  bootstrap:
+    description: Broker host and port, or comma-separated host and port pairs
+  topic:
+    description: Isolated Kafka topic or Event Hub name for the order pilot
+  bluesky_topic:
+    description: Kafka topic or Event Hub name that carries the Bluesky reference feed
+    default: bsky-commits
+  credential:
+    description: Unity Catalog service credential name, never a secret
+
+targets:
+  dev:
+    default: true
+
+resources:
+  pipelines:
+    orders_pipeline:
+      name: ps-orders-${var.catalog}-${var.schema}
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      configuration:
+        ps_bootstrap: ${var.bootstrap}
+        ps_topic: ${var.topic}
+        ps_credential: ${var.credential}
+      libraries:
+        - glob:
+            include: ./lakeflow/orders/**
+    bluesky_pipeline:
+      name: ps-bluesky-${var.catalog}-${var.schema}
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      configuration:
+        ps_bootstrap: ${var.bootstrap}
+        ps_topic: ${var.bluesky_topic}
+        ps_credential: ${var.credential}
+      libraries:
+        - glob:
+            include: ./lakeflow/bluesky/**
+  jobs:
+    orders_continuous:
+      name: ps-orders-continuous-${var.catalog}-${var.schema}
+      continuous:
+        pause_status: PAUSED
+      tasks:
+        - task_key: maintain_orders
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.orders_pipeline.id}
+    bluesky_continuous:
+      name: ps-bluesky-continuous-${var.catalog}-${var.schema}
+      continuous:
+        pause_status: PAUSED
+      tasks:
+        - task_key: maintain_bluesky_records
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.bluesky_pipeline.id}

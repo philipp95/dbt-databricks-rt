@@ -1,0 +1,21 @@
+plainsight_realtime_pilot:
+  target: dev
+  outputs:
+    # Databricks sandbox. The catalog and schema are the ones the bundle deploys to.
+    dev:
+      type: databricks
+      catalog: "{{ env_var('BUNDLE_VAR_catalog') }}"
+      schema: "{{ env_var('BUNDLE_VAR_schema') }}"
+      host: "{{ env_var('PS_DBT_HOST') }}"
+      http_path: "{{ env_var('PS_DBT_HTTP_PATH') }}"
+      auth_type: oauth
+      threads: 2
+    # Local emulation. `local/rt up` starts the SQL endpoint and writes this target for you.
+    local:
+      type: spark
+      method: thrift
+      host: 127.0.0.1
+      port: 10000
+      schema: rt
+      threads: 2
+      connect_retries: 2
