@@ -1,0 +1,12 @@
+{"at_ms": 1798659143308, "phase": "start", "plan": {"command": "run-test", "steady_minutes": 75, "outage_minutes": 5, "replay_minutes": 10, "settle_minutes": 8, "pause_seconds": 60, "marker_interval": 15, "keep_up": false, "run": null}}
+{"at_ms": 1798659171500, "phase": "steady"}
+{"at_ms": 1798663671501, "phase": "producer_outage", "minutes": 5}
+{"at_ms": 1798663973764, "phase": "catch_up_after_outage"}
+{"at_ms": 1798663995773, "phase": "steady_after_outage", "feed_caught_up_s": 22.0}
+{"at_ms": 1798664475773, "phase": "replay_burst", "minutes": 10}
+{"at_ms": 1798664510041, "phase": "steady_after_replay", "feed_caught_up_s": 32.0}
+{"at_ms": 1798664990041, "phase": "pipeline_paused", "seconds": 60}
+{"at_ms": 1798665050800, "phase": "pipeline_resumed"}
+{"at_ms": 1798665057808, "phase": "steady_after_restart"}
+{"at_ms": 1798665537810, "phase": "drain"}
+{"at_ms": 1798665690287, "phase": "failed", "error": "TTransportException: Could not connect to any of [('127.0.0.1', 10000)]"}

@@ -1,0 +1,48 @@
+{
+  "sizes": {
+    "accepted_changes": 5746074,
+    "current_records": 4301321
+  },
+  "queries": {
+    "point lookup, maintained state (ps_bsky_records_by_cdc)": {
+      "seconds": [
+        5.34,
+        1.12,
+        0.93,
+        0.92
+      ],
+      "median_s": 0.93,
+      "rows": 1
+    },
+    "point lookup, read-time ranking (ps_bsky_records_by_query)": {
+      "seconds": [
+        1.6,
+        0.79,
+        0.77,
+        0.76
+      ],
+      "median_s": 0.77,
+      "rows": 1
+    },
+    "live records per collection, maintained state (ps_bsky_live_collections)": {
+      "seconds": [
+        1.16,
+        0.83,
+        0.83,
+        0.88
+      ],
+      "median_s": 0.83,
+      "rows": 20
+    },
+    "same aggregate over read-time ranking": {
+      "seconds": [
+        8.81,
+        7.71,
+        7.46,
+        8.08
+      ],
+      "median_s": 7.71,
+      "rows": 20
+    }
+  }
+}

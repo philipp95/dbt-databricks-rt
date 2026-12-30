@@ -18,7 +18,7 @@ The repository holds three things:
 | Part | State |
 |---|---|
 | Order pilot: Lakeflow SQL, dbt views and tests, fixture protocol | Passes in the local emulation: 10 of 10 checks |
-| Bluesky reference feed: bridge, Lakeflow SQL, dbt views and tests | Passes in the local emulation. See [results](docs/results/) |
+| Bluesky reference feed: bridge, Lakeflow SQL, dbt views and tests | Passes in the local emulation: 5.7 million events, no marker lost, undisturbed latency 13 to 18 s at the median and under 36 s at worst. See [results](docs/results/) |
 | Databricks bundle, AUTO CDC, serverless continuous job, SQL warehouse | Not run yet. Follow the [sandbox trial](docs/databricks-sandbox.md) |
 
 [What was checked, and how](docs/verification.md) lists every claim of the proposal with its

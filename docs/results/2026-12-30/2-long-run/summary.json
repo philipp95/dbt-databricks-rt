@@ -1,0 +1,500 @@
+{
+  "run": "run-20261230-193223",
+  "started_utc": "2026-12-30 19:32:23",
+  "minutes": 109.1,
+  "outcome": "failed",
+  "latency": {
+    "markers": 415,
+    "missing": 322,
+    "late_or_missing": 322,
+    "within_60s": 0.2241,
+    "p50_s": null,
+    "p95_s": null,
+    "p99_s": null,
+    "max_s": null
+  },
+  "stages": {
+    "publish_to_bronze": {
+      "p50": 4.79,
+      "p95": 36.62,
+      "max": 57.02
+    },
+    "bronze_to_changes": {
+      "p50": 3.99,
+      "p95": 4.92,
+      "max": 6.81
+    },
+    "changes_to_view": {
+      "p50": 5.6,
+      "p95": 9.27,
+      "max": 11.8
+    }
+  },
+  "traffic": {
+    "undisturbed": {
+      "markers": 93,
+      "missing": 0,
+      "late_or_missing": 0,
+      "within_60s": 1.0,
+      "p50_s": 14.56,
+      "p95_s": 36.84,
+      "p99_s": 57.02,
+      "max_s": 57.02
+    },
+    "disturbed": {
+      "markers": 322,
+      "missing": 322,
+      "late_or_missing": 322,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    }
+  },
+  "phases": [
+    {
+      "phase": "steady",
+      "started": "19:32:51",
+      "minutes": 75.0,
+      "markers": 300,
+      "missing": 207,
+      "late_or_missing": 207,
+      "within_60s": 0.31,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "producer_outage",
+      "started": "20:47:51",
+      "minutes": 5.0,
+      "markers": 21,
+      "missing": 21,
+      "late_or_missing": 21,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "catch_up_after_outage",
+      "started": "20:52:53",
+      "minutes": 0.4,
+      "markers": 1,
+      "missing": 1,
+      "late_or_missing": 1,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "steady_after_outage",
+      "started": "20:53:15",
+      "minutes": 8.0,
+      "markers": 32,
+      "missing": 32,
+      "late_or_missing": 32,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "replay_burst",
+      "started": "21:01:15",
+      "minutes": 0.6,
+      "markers": 2,
+      "missing": 2,
+      "late_or_missing": 2,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "steady_after_replay",
+      "started": "21:01:50",
+      "minutes": 8.0,
+      "markers": 32,
+      "missing": 32,
+      "late_or_missing": 32,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "pipeline_paused",
+      "started": "21:09:50",
+      "minutes": 1.0,
+      "markers": 4,
+      "missing": 4,
+      "late_or_missing": 4,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "pipeline_resumed",
+      "started": "21:10:50",
+      "minutes": 0.1,
+      "markers": 1,
+      "missing": 1,
+      "late_or_missing": 1,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "steady_after_restart",
+      "started": "21:10:57",
+      "minutes": 8.0,
+      "markers": 22,
+      "missing": 22,
+      "late_or_missing": 22,
+      "within_60s": 0.0,
+      "p50_s": null,
+      "p95_s": null,
+      "p99_s": null,
+      "max_s": null
+    },
+    {
+      "phase": "drain",
+      "started": "21:18:57",
+      "minutes": 2.5,
+      "markers": 0
+    }
+  ],
+  "pipeline": {
+    "latency": {
+      "markers": 415,
+      "missing": 0,
+      "late_or_missing": 4,
+      "within_60s": 0.9904,
+      "p50_s": 13.29,
+      "p95_s": 17.53,
+      "p99_s": 52.1,
+      "max_s": 97.12
+    },
+    "stages": {
+      "publish_to_bronze": {
+        "p50": 2.81,
+        "p95": 4.8,
+        "max": 71.52
+      },
+      "bronze_to_changes": {
+        "p50": 4.17,
+        "p95": 5.69,
+        "max": 11.3
+      },
+      "changes_to_view": {
+        "p50": 6.68,
+        "p95": 9.38,
+        "max": 87.45
+      }
+    },
+    "traffic": {
+      "undisturbed": {
+        "markers": 383,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 13.36,
+        "p95_s": 16.54,
+        "p99_s": 23.04,
+        "max_s": 32.94
+      },
+      "disturbed": {
+        "markers": 32,
+        "missing": 0,
+        "late_or_missing": 4,
+        "within_60s": 0.875,
+        "p50_s": 12.68,
+        "p95_s": 95.84,
+        "p99_s": 97.12,
+        "max_s": 97.12
+      }
+    },
+    "phases": [
+      {
+        "phase": "steady",
+        "started": "19:32:51",
+        "minutes": 75.0,
+        "markers": 300,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 13.36,
+        "p95_s": 15.91,
+        "p99_s": 16.9,
+        "max_s": 20.46
+      },
+      {
+        "phase": "producer_outage",
+        "started": "20:47:51",
+        "minutes": 5.0,
+        "markers": 21,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 11.77,
+        "p95_s": 12.87,
+        "p99_s": 13.15,
+        "max_s": 13.15
+      },
+      {
+        "phase": "catch_up_after_outage",
+        "started": "20:52:53",
+        "minutes": 0.4,
+        "markers": 1,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 20.97,
+        "p95_s": 20.97,
+        "p99_s": 20.97,
+        "max_s": 20.97
+      },
+      {
+        "phase": "steady_after_outage",
+        "started": "20:53:15",
+        "minutes": 8.0,
+        "markers": 32,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 12.92,
+        "p95_s": 17.02,
+        "p99_s": 18.76,
+        "max_s": 18.76
+      },
+      {
+        "phase": "replay_burst",
+        "started": "21:01:15",
+        "minutes": 0.6,
+        "markers": 2,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 13.23,
+        "p95_s": 13.79,
+        "p99_s": 13.79,
+        "max_s": 13.79
+      },
+      {
+        "phase": "steady_after_replay",
+        "started": "21:01:50",
+        "minutes": 8.0,
+        "markers": 32,
+        "missing": 0,
+        "late_or_missing": 1,
+        "within_60s": 0.9688,
+        "p50_s": 13.36,
+        "p95_s": 20.16,
+        "p99_s": 95.84,
+        "max_s": 95.84
+      },
+      {
+        "phase": "pipeline_paused",
+        "started": "21:09:50",
+        "minutes": 1.0,
+        "markers": 4,
+        "missing": 0,
+        "late_or_missing": 3,
+        "within_60s": 0.25,
+        "p50_s": 67.11,
+        "p95_s": 97.12,
+        "p99_s": 97.12,
+        "max_s": 97.12
+      },
+      {
+        "phase": "pipeline_resumed",
+        "started": "21:10:50",
+        "minutes": 0.1,
+        "markers": 1,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 37.1,
+        "p95_s": 37.1,
+        "p99_s": 37.1,
+        "max_s": 37.1
+      },
+      {
+        "phase": "steady_after_restart",
+        "started": "21:10:57",
+        "minutes": 8.0,
+        "markers": 22,
+        "missing": 0,
+        "late_or_missing": 0,
+        "within_60s": 1.0,
+        "p50_s": 15.02,
+        "p95_s": 27.95,
+        "p99_s": 32.94,
+        "max_s": 32.94
+      },
+      {
+        "phase": "drain",
+        "started": "21:18:57",
+        "minutes": 2.5,
+        "markers": 0
+      }
+    ],
+    "probe_behind_commit": {
+      "compared": 93,
+      "median_s": 1.16,
+      "p05_s": -0.03,
+      "p95_s": 24.96
+    }
+  },
+  "feed": {
+    "events": 4773863,
+    "acknowledged": 4773863,
+    "failed": 0,
+    "connections": 3,
+    "operations": {
+      "create": 4659613,
+      "update": 18269,
+      "delete": 95981
+    },
+    "median_events_per_s": 438.6,
+    "peak_events_per_s": 16904.3
+  },
+  "flows": {
+    "ps_bsky_raw": {
+      "batches": 1558,
+      "rows": 4774283,
+      "largest_batch_rows": 93212,
+      "p50_ms": 416,
+      "p95_ms": 1864,
+      "max_ms": 6800
+    },
+    "ps_bsky_changes": {
+      "batches": 1545,
+      "rows": 4772500,
+      "largest_batch_rows": 96285,
+      "p50_ms": 617,
+      "p95_ms": 2307,
+      "max_ms": 7240
+    },
+    "ps_bsky_apply_changes": {
+      "batches": 1431,
+      "rows": 4769042,
+      "largest_batch_rows": 111303,
+      "p50_ms": 3575,
+      "p95_ms": 5419,
+      "max_ms": 16279
+    }
+  },
+  "auto_cdc": {
+    "ps_orders_apply_changes": {
+      "batches": 2,
+      "p50_ms": 686,
+      "p95_ms": 2011,
+      "max_ms": 2011,
+      "first_quarter_p50_ms": 2011,
+      "last_quarter_p50_ms": 686,
+      "num_affected_rows": 0,
+      "num_updated_rows": 0,
+      "num_deleted_rows": 0,
+      "num_inserted_rows": 0
+    },
+    "ps_bsky_apply_changes": {
+      "batches": 1432,
+      "p50_ms": 3340,
+      "p95_ms": 5143,
+      "max_ms": 15786,
+      "first_quarter_p50_ms": 3082,
+      "last_quarter_p50_ms": 3826,
+      "num_affected_rows": 4007714,
+      "num_updated_rows": 258354,
+      "num_deleted_rows": 0,
+      "num_inserted_rows": 3749360
+    }
+  },
+  "expectations": {
+    "ps_order_changes.valid_change.passed_records": 0,
+    "ps_order_changes.valid_change.failed_records": 0,
+    "ps_bsky_changes.valid_change.passed_records": 4772500,
+    "ps_bsky_changes.valid_change.failed_records": 0
+  },
+  "machine": {
+    "samples": 436,
+    "cpu_busy_avg": 0.28,
+    "cpu_busy_p95": 0.757,
+    "cpu_busy_max": 0.836,
+    "load1_max": 11.59,
+    "temperature_avg_c": 66.1,
+    "temperature_max_c": 84.0
+  },
+  "counts": {},
+  "dbt": null,
+  "timeline": [
+    {
+      "at_ms": 1798659143308,
+      "phase": "start"
+    },
+    {
+      "at_ms": 1798659171500,
+      "phase": "steady"
+    },
+    {
+      "at_ms": 1798663671501,
+      "phase": "producer_outage",
+      "minutes": 5
+    },
+    {
+      "at_ms": 1798663973764,
+      "phase": "catch_up_after_outage"
+    },
+    {
+      "at_ms": 1798663995773,
+      "phase": "steady_after_outage",
+      "feed_caught_up_s": 22.0
+    },
+    {
+      "at_ms": 1798664475773,
+      "phase": "replay_burst",
+      "minutes": 10
+    },
+    {
+      "at_ms": 1798664510041,
+      "phase": "steady_after_replay",
+      "feed_caught_up_s": 32.0
+    },
+    {
+      "at_ms": 1798664990041,
+      "phase": "pipeline_paused",
+      "seconds": 60
+    },
+    {
+      "at_ms": 1798665050800,
+      "phase": "pipeline_resumed"
+    },
+    {
+      "at_ms": 1798665057808,
+      "phase": "steady_after_restart"
+    },
+    {
+      "at_ms": 1798665537810,
+      "phase": "drain"
+    },
+    {
+      "at_ms": 1798665690287,
+      "phase": "failed",
+      "error": "TTransportException: Could not connect to any of [('127.0.0.1', 10000)]"
+    }
+  ]
+}

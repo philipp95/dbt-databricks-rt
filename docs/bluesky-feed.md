@@ -86,6 +86,11 @@ Between the disturbances the feed runs undisturbed for 8 minutes. Everything is 
 end. The run folder under `.runtime/results/` holds the marker file, the timeline, the event log,
 the bridge statistics, the machine health log, `summary.json` and `report.md`.
 
+Every phase length is an option, see `local/rt run-test --help`. `--continue-run` keeps the data
+of an earlier run and resumes the feed from its saved cursor, so a second run starts with a large
+state and a catch-up burst. A service that stops on its own during the test is restarted and the
+restart is written to the timeline.
+
 Score the marker file with the scorer of the pilot:
 
 ```bash

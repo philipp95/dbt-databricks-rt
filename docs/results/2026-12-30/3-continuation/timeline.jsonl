@@ -1,0 +1,14 @@
+{"at_ms": 1798665864975, "phase": "start", "plan": {"command": "run-test", "steady_minutes": 5.0, "outage_minutes": 1.0, "replay_minutes": 5.0, "settle_minutes": 3.0, "pause_seconds": 45.0, "marker_interval": 7.0, "keep_up": false, "max_hours": 0.6, "continue_run": true, "run": null}, "continued": true}
+{"at_ms": 1798665891343, "phase": "catch_up_after_outage"}
+{"at_ms": 1798665923352, "phase": "steady", "feed_caught_up_s": 32.0}
+{"at_ms": 1798666223352, "phase": "producer_outage", "minutes": 1.0}
+{"at_ms": 1798666285617, "phase": "catch_up_after_outage"}
+{"at_ms": 1798666297618, "phase": "steady_after_outage", "feed_caught_up_s": 12.0}
+{"at_ms": 1798666477619, "phase": "replay_burst", "minutes": 5.0}
+{"at_ms": 1798666501881, "phase": "steady_after_replay", "feed_caught_up_s": 22.0}
+{"at_ms": 1798666681881, "phase": "pipeline_paused", "seconds": 45.0}
+{"at_ms": 1798666727391, "phase": "pipeline_resumed"}
+{"at_ms": 1798666735397, "phase": "steady_after_restart"}
+{"at_ms": 1798666915397, "phase": "drain"}
+{"at_ms": 1798666986587, "phase": "verify", "drained_s": 45.9}
+{"at_ms": 1798667048531, "phase": "done", "dbt_returncode": 0}

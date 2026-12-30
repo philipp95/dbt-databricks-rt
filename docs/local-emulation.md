@@ -85,7 +85,7 @@ and writes a report to `.runtime/results/`.
 - `up` always starts a watchdog. It stops everything after three hours at the latest, or earlier
   with `--max-hours`. It also stops everything when the CPU stays at 95 °C or more for a minute.
   The reason is written to `.runtime/state/last_stop_reason.txt`.
-- The pipeline uses three cores and 3 GB, the SQL endpoint two cores and 2 GB, Kafka 768 MB.
+- The pipeline uses three cores and 3 GB, the SQL endpoint two cores and 3 GB, Kafka 768 MB.
   Change the pipeline share with `PS_LOCAL_PIPELINE_CORES` and `PS_LOCAL_PIPELINE_MEMORY`.
 - Everything the emulation writes lives under `.runtime/`, which git ignores.
 
@@ -107,7 +107,24 @@ published table name is a view that hides the tombstones. Tombstones are never c
 On Databricks AUTO CDC keeps them for a limited time, which the proposal asks to test.
 
 **Restart.** Stopping the pipeline process is the local form of pausing the continuous job.
-Starting it again resumes from the checkpoints without a reset.
+Starting it again resumes from the checkpoints without a reset. During `run-test` a supervisor
+restarts a pipeline, bridge, probe or SQL endpoint that stopped on its own, as a continuous job
+restarts a failed run, and writes every restart to the timeline.
+
+## Two ways to measure latency
+
+**The probe** plays the consuming app. It publishes a marker and queries the dbt view once per
+second until the marker shows. Its number includes the consumer's query and is the one the
+60-second target is about. It has a resolution of about one second.
+
+**The event log** gives a second, independent number. `rtlocal/reconstruct.py` follows each marker
+through the micro-batches of the three flows and computes when the current-state table committed
+it. It needs no query, so it still works when the consumer side is down. It leaves out the
+consumer's query. The report shows both and how far they are apart.
+
+The second view is not a luxury. In the first long run the SQL endpoint ran out of memory after
+25 minutes because the probe never closed its cursors. The pipeline kept running for another
+84 minutes and the event log still told the latency of every marker.
 
 ## Why not Spark Declarative Pipelines
 
