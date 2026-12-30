@@ -17,6 +17,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+      # Only used to print the bundle schema offline. No workspace is contacted.
+      - uses: databricks/setup-cli@v1.34.0
       - name: Install the environment
         run: uv sync --python 3.12
       - name: Lint

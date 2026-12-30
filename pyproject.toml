@@ -16,7 +16,9 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "jsonschema>=4.23",
     "pytest>=8",
+    "regex>=2024.11",
     "ruff>=0.8",
 ]
 

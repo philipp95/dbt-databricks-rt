@@ -27,6 +27,18 @@ exist. Only the third kind is still missing.
 | A change is visible in the consuming app in under 60 seconds | Local run, for one machine | [Results](results/) |
 | The same holds on Databricks, with AUTO CDC, serverless compute and a SQL warehouse | Not yet | [Sandbox trial](databricks-sandbox.md) |
 
+## Offline checks of the Databricks artefacts
+
+Two checks need no workspace and run with the unit tests.
+
+- `databricks.yml` is validated against the bundle schema that Databricks CLI 1.34.0 prints with
+  `databricks bundle schema`. A misspelled or misplaced key fails the test
+  (`tests/test_bundle_schema.py`, skipped when the CLI is not installed).
+- The dbt project is parsed with the dbt-databricks adapter. All seven views, four sources and
+  thirteen tests resolve to the catalog and schema of the bundle (`tests/test_dbt_project.py`).
+
+Neither check executes SQL on Databricks. The Lakeflow SQL itself is only exercised locally.
+
 ## Findings that are not in the proposal
 
 - **Databricks Free Edition cannot host this pilot.** Its outbound network access is limited to
