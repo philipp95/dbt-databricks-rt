@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install the environment
+        run: uv sync --python 3.12
+      - name: Lint
+        run: |
+          uv run ruff check local tests
+          uv run ruff format --check local/rtlocal tests
+      - name: Unit tests
+        run: uv run pytest
+      - name: Order logic on SQLite
+        run: python3 local/check.py

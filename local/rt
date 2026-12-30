@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Run the local emulation CLI inside the project environment. See `local/rt --help`.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [ ! -x "$ROOT/.venv/bin/python" ]; then
+  echo "No Python environment yet. Run 'uv sync' in $ROOT first." >&2
+  exit 1
+fi
+export PYTHONPATH="$ROOT/local${PYTHONPATH:+:$PYTHONPATH}"
+exec "$ROOT/.venv/bin/python" -m rtlocal.cli "$@"
