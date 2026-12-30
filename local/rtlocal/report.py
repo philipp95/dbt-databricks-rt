@@ -13,7 +13,7 @@ import re
 import time
 from pathlib import Path
 
-from . import paths
+from . import paths, reconstruct
 
 LIMIT_MS = 60_000
 STAGES = (
@@ -241,7 +241,7 @@ def summarise(run_dir: Path) -> dict:
     health = [
         record
         for record in load_jsonl(run_dir / "health.jsonl")
-        if started is None or record["logged_at_ms"] >= started
+        if started is None or record.get("logged_at_ms", started) >= started
     ]
     dbt_log = (
         (run_dir / "dbt_build.log").read_text(encoding="utf-8")
@@ -250,6 +250,12 @@ def summarise(run_dir: Path) -> dict:
     )
     dbt_line = re.findall(r"PASS=\d+ WARN=\d+ ERROR=\d+ SKIP=\d+[^\n]*", dbt_log)
     counts_file = run_dir / "counts.json"
+    committed = reconstruct.committed_markers(markers, events, reconstruct.BLUESKY_CHAIN)
+    feed = [
+        record
+        for record in load_jsonl(run_dir / "bridge_stats.jsonl")
+        if started is None or record.get("logged_at_ms", started) >= started
+    ]
     return {
         "run": run_dir.name,
         "started_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(started / 1000)) if started else None,
@@ -259,7 +265,14 @@ def summarise(run_dir: Path) -> dict:
         "stages": stage_summary(markers),
         "traffic": traffic_summary(markers, timeline),
         "phases": phase_summary(markers, timeline),
-        "feed": feed_summary(load_jsonl(run_dir / "bridge_stats.jsonl")),
+        "pipeline": {
+            "latency": marker_summary(committed),
+            "stages": stage_summary(committed),
+            "traffic": traffic_summary(committed, timeline),
+            "phases": phase_summary(committed, timeline),
+            "probe_behind_commit": reconstruct.agreement(markers, committed),
+        },
+        "feed": feed_summary(feed),
         "flows": flow_summary(events),
         "auto_cdc": merge_summary(events),
         "expectations": expectation_summary(events),
@@ -276,6 +289,76 @@ def _table(header: list[str], rows: list[list]) -> list[str]:
     return lines + [""]
 
 
+def _seconds(value) -> str:
+    return "n/a" if value is None else f"{value} s"
+
+
+def _latency_block(block: dict) -> list[str]:
+    latency = block["latency"]
+    lines = _table(
+        ["markers", "missing", "60 s or more", "within 60 s", "p50", "p95", "p99", "max"],
+        [
+            [
+                latency["markers"],
+                latency["missing"],
+                latency["late_or_missing"],
+                f"{latency['within_60s']:.2%}",
+                _seconds(latency.get("p50_s")),
+                _seconds(latency.get("p95_s")),
+                _seconds(latency.get("p99_s")),
+                _seconds(latency.get("max_s")),
+            ]
+        ],
+    )
+    lines += [
+        "Undisturbed: published in a steady phase and visible before that phase ended. "
+        "Disturbed: every other marker, including those caught by an outage, a burst or a restart.",
+        "",
+    ]
+    lines += _table(
+        ["traffic", "markers", "missing", "60 s or more", "p50", "p95", "p99", "max"],
+        [
+            [
+                name,
+                t.get("markers"),
+                t.get("missing"),
+                t.get("late_or_missing"),
+                _seconds(t.get("p50_s")),
+                _seconds(t.get("p95_s")),
+                _seconds(t.get("p99_s")),
+                _seconds(t.get("max_s")),
+            ]
+            for name, t in block["traffic"].items()
+            if t.get("markers")
+        ],
+    )
+    lines += _table(
+        ["stage", "p50", "p95", "max"],
+        [
+            [name, _seconds(s.get("p50")), _seconds(s.get("p95")), _seconds(s.get("max"))]
+            for name, s in block["stages"].items()
+            if s
+        ],
+    )
+    lines += _table(
+        ["phase", "started (UTC)", "minutes", "markers", "missing", "p50", "p95", "max"],
+        [
+            [
+                p["phase"],
+                p["started"],
+                p["minutes"],
+                p.get("markers"),
+                p.get("missing"),
+                _seconds(p.get("p50_s")) if p.get("markers") else "",
+                _seconds(p.get("p95_s")) if p.get("markers") else "",
+                _seconds(p.get("max_s")) if p.get("markers") else "",
+            ]
+            for p in block["phases"]
+        ],
+    )
+    return lines
+
+
 def render(summary: dict) -> str:
     latency, machine, feed = summary["latency"], summary["machine"], summary["feed"]
     lines = [
@@ -286,76 +369,31 @@ def render(summary: dict) -> str:
     ]
     if latency.get("markers"):
         lines += [
-            "## Marker latency",
+            "## Marker latency seen by the consumer",
             "",
-            "Time from publishing a marker to the first SQL response that shows it in the dbt view.",
+            "Time from publishing a marker to the first SQL response that shows it in the dbt view. "
+            "A marker the probe never saw counts as missing, whatever the reason.",
             "",
         ]
-        lines += _table(
-            ["markers", "missing", "60 s or more", "within 60 s", "p50", "p95", "p99", "max"],
-            [
-                [
-                    latency["markers"],
-                    latency["missing"],
-                    latency["late_or_missing"],
-                    f"{latency['within_60s']:.2%}",
-                    f"{latency.get('p50_s')} s",
-                    f"{latency.get('p95_s')} s",
-                    f"{latency.get('p99_s')} s",
-                    f"{latency.get('max_s')} s",
-                ]
-            ],
-        )
+        lines += _latency_block(summary)
+        pipeline = summary["pipeline"]
+        behind = pipeline["probe_behind_commit"]
         lines += [
-            "### Undisturbed traffic and disturbances",
+            "## Marker latency inside the pipeline",
             "",
-            "Undisturbed: published in a steady phase and visible before that phase ended. "
-            "Disturbed: every other marker, including those caught by an outage, a burst or a restart.",
+            "Time from publishing a marker to the commit of the current-state table, worked out from "
+            "the micro-batch timings in the event log. It needs no query, so it also covers markers "
+            "the probe could not observe. It leaves out the consumer's own query.",
             "",
         ]
-        lines += _table(
-            ["traffic", "markers", "missing", "60 s or more", "p50", "p95", "p99", "max"],
-            [
-                [
-                    name,
-                    t.get("markers"),
-                    t.get("missing"),
-                    t.get("late_or_missing"),
-                    f"{t.get('p50_s')} s",
-                    f"{t.get('p95_s')} s",
-                    f"{t.get('p99_s')} s",
-                    f"{t.get('max_s')} s",
-                ]
-                for name, t in summary["traffic"].items()
-                if t.get("markers")
-            ],
-        )
-        lines += ["### By stage", ""]
-        lines += _table(
-            ["stage", "p50", "p95", "max"],
-            [
-                [name, f"{s.get('p50')} s", f"{s.get('p95')} s", f"{s.get('max')} s"]
-                for name, s in summary["stages"].items()
-                if s
-            ],
-        )
-        lines += ["### By phase", ""]
-        lines += _table(
-            ["phase", "started (UTC)", "minutes", "markers", "missing", "p50", "p95", "max"],
-            [
-                [
-                    p["phase"],
-                    p["started"],
-                    p["minutes"],
-                    p.get("markers"),
-                    p.get("missing"),
-                    f"{p.get('p50_s')} s" if p.get("markers") else "",
-                    f"{p.get('p95_s')} s" if p.get("markers") else "",
-                    f"{p.get('max_s')} s" if p.get("markers") else "",
-                ]
-                for p in summary["phases"]
-            ],
-        )
+        if behind.get("compared"):
+            lines += [
+                f"For the {behind['compared']} markers both methods cover, the probe saw the marker "
+                f"{behind['median_s']} s after the computed commit at the median "
+                f"({behind['p05_s']} s at the 5th percentile, {behind['p95_s']} s at the 95th).",
+                "",
+            ]
+        lines += _latency_block(pipeline)
     if feed:
         lines += [
             "## Feed",
