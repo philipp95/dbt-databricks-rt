@@ -186,8 +186,10 @@ def feed_summary(stats: list[dict]) -> dict:
     received = acknowledged = failed = connects = 0
     operations: dict[str, int] = {}
     previous = None
-    for record in stats:  # counters restart with every bridge process
-        if previous is None or record["received"] < previous["received"]:
+    for record in stats:
+        # Counters restart with every bridge process. A process ends with a record marked final.
+        # A lower count also means a new process, in case the last one was killed.
+        if previous is None or previous.get("final") or record["received"] < previous["received"]:
             base = {"received": 0, "acknowledged": 0, "failed": 0, "connects": 0, "operations": {}}
         else:
             base = previous

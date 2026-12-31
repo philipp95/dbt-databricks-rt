@@ -386,14 +386,14 @@
     }
   },
   "feed": {
-    "events": 858704,
-    "acknowledged": 858704,
+    "events": 971639,
+    "acknowledged": 971639,
     "failed": 0,
-    "connections": 2,
+    "connections": 3,
     "operations": {
-      "create": 839515,
-      "delete": 16019,
-      "update": 3170
+      "create": 948597,
+      "delete": 19202,
+      "update": 3840
     },
     "median_events_per_s": 442.2,
     "peak_events_per_s": 13000.4

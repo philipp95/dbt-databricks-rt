@@ -125,6 +125,19 @@ def test_traffic_summary_separates_markers_touched_by_a_disturbance():
     assert traffic["disturbed"]["missing"] == 1
 
 
+def test_feed_summary_counts_a_restart_that_begins_with_a_burst():
+    # The second bridge process receives more in its first ten seconds than the first one in total.
+    stats = [
+        stat(100, 100, 100),
+        stat(120, 120, 120, final=True),
+        stat(500, 500, 500),
+        stat(520, 520, 520, final=True),
+    ]
+    summary = report.feed_summary(stats)
+    assert summary["events"] == 120 + 520
+    assert summary["operations"] == {"create": 640}
+
+
 def test_merge_summary():
     events = [
         {"event": "auto_cdc_merge", "flow": "f", "merge_ms": ms, "metrics": {"rows": 1}}

@@ -76,7 +76,7 @@ Undisturbed: published in a steady phase and visible before that phase ended. Di
 
 ## Feed
 
-858,704 events received, 0 not delivered to Kafka, 2 connections. Median 442.2 events/s, peak 13000.4 events/s. Operations: {'create': 839515, 'delete': 16019, 'update': 3170}.
+971,639 events received, 0 not delivered to Kafka, 3 connections. Median 442.2 events/s, peak 13000.4 events/s. Operations: {'create': 948597, 'delete': 19202, 'update': 3840}.
 
 ## Pipeline flows
 
